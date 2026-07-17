@@ -1,0 +1,20 @@
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
+import express from 'express';
+import { authRoutes } from './modules/auth/auth.routes.js';
+import { env } from './shared/config/env.js';
+import { errorHandler } from './shared/errors/errorHandler.js';
+
+export const app = express();
+
+app.set('trust proxy', 1);
+app.use(cors({ credentials: true, origin: env.FRONTEND_ORIGIN }));
+app.use(express.json());
+app.use(cookieParser());
+
+app.get('/health', (_req, res) => {
+  res.status(200).json({ status: 'ok' });
+});
+
+app.use('/api/auth', authRoutes);
+app.use(errorHandler);
