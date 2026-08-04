@@ -143,4 +143,5 @@ Run tests:
 npm test
 ```
 
-Integration tests require a reachable PostgreSQL database matching `DATABASE_URL`.
+Integration tests load local test configuration from `.env.test` when present, then fall back to safe defaults.
+Create `.env.test` from `.env.test.example` when your local PostgreSQL credentials differ from the defaults.

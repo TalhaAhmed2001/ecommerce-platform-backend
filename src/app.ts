@@ -2,6 +2,7 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import { authRoutes } from './modules/auth/auth.routes.js';
+import { adminCatalogRoutes, catalogRoutes } from './modules/catalog/catalog.routes.js';
 import { env } from './shared/config/env.js';
 import { errorHandler } from './shared/errors/errorHandler.js';
 
@@ -17,4 +18,6 @@ app.get('/health', (_req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/products', catalogRoutes);
+app.use('/api/admin/products', adminCatalogRoutes);
 app.use(errorHandler);
