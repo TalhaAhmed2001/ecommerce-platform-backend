@@ -166,6 +166,23 @@ describe('catalog integration', () => {
     expect(response.body.error.message).toBe('Forbidden');
   });
 
+  it('promoted customer token cannot create product', async () => {
+    const customer = await createUser(UserRole.CUSTOMER);
+    const cookie = authCookieFor(customer);
+    await prisma.user.update({
+      where: { id: customer.id },
+      data: { role: UserRole.ADMIN }
+    });
+
+    const response = await request(app)
+      .post('/api/admin/products')
+      .set('Cookie', cookie)
+      .send(productInput)
+      .expect(403);
+
+    expect(response.body.error.message).toBe('Forbidden');
+  });
+
   it('downgraded admin token cannot create product', async () => {
     const admin = await createUser(UserRole.ADMIN);
     const cookie = authCookieFor(admin);

@@ -1,3 +1,4 @@
+import { UserRole } from '@prisma/client';
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { app } from '../src/app.js';
@@ -82,6 +83,22 @@ describe('auth integration', () => {
     const response = await request(app).get('/api/auth/me').set('Cookie', accessToken).expect(200);
 
     expect(response.body.user.email).toBe('customer@example.com');
+  });
+
+  it('/me rejects an access token whose role no longer matches the user', async () => {
+    const registerResponse = await request(app).post('/api/auth/register').send(credentials).expect(201);
+    const accessToken = cookieValue(cookieHeader(registerResponse), 'accessToken');
+    await prisma.user.update({
+      where: { email: 'customer@example.com' },
+      data: { role: UserRole.ADMIN }
+    });
+
+    const response = await request(app)
+      .get('/api/auth/me')
+      .set('Cookie', accessToken)
+      .expect(401);
+
+    expect(response.body.error.message).toBe('Session permissions changed. Please log in again.');
   });
 
   it('/me fails without a token', async () => {

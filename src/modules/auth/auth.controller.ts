@@ -62,6 +62,6 @@ export const me = asyncHandler(async (req, res) => {
     throw new AppError('Authentication required', 401);
   }
 
-  const user = await authService.getCurrentUser(req.user.id);
+  const user = await authService.getCurrentUser(req.user.id, req.user.role);
   res.status(200).json({ user });
 });

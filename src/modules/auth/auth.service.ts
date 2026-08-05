@@ -1,4 +1,4 @@
-import { type Prisma, UserStatus } from '@prisma/client';
+import { type Prisma, type UserRole, UserStatus } from '@prisma/client';
 import { env } from '../../shared/config/env.js';
 import { prisma } from '../../shared/db/prisma.js';
 import { AppError } from '../../shared/errors/AppError.js';
@@ -145,7 +145,7 @@ export const logout = async (refreshToken?: string): Promise<void> => {
   }
 };
 
-export const getCurrentUser = async (userId: string): Promise<SafeUser> => {
+export const getCurrentUser = async (userId: string, tokenRole: UserRole): Promise<SafeUser> => {
   const user = await findUserById(userId);
   if (!user) {
     throw new AppError('User not found', 401);
@@ -155,6 +155,9 @@ export const getCurrentUser = async (userId: string): Promise<SafeUser> => {
     throw new AppError('User account is disabled', 403);
   }
 
-  // TODO: Future catalog, order, and admin modules can extend role checks from this user context.
+  if (user.role !== tokenRole) {
+    throw new AppError('Session permissions changed. Please log in again.', 401);
+  }
+
   return toSafeUser(user);
 };

@@ -83,6 +83,15 @@ COOKIE_SAME_SITE
 FRONTEND_ORIGIN
 ```
 
+Admin seed variables:
+
+```text
+ADMIN_EMAIL
+ADMIN_PASSWORD
+```
+
+`ADMIN_PASSWORD` must be at least 8 characters. These values are only used when running the admin seed and are not required to start the application.
+
 For local frontend development, use:
 
 ```text
@@ -136,6 +145,14 @@ Run migrations:
 ```bash
 npm run prisma:migrate
 ```
+
+Create or update the configured admin user and sample catalog:
+
+```bash
+npm run prisma:seed
+```
+
+The seed is idempotent. If `ADMIN_EMAIL` already belongs to a customer, that account is promoted to an active admin, its password is updated from `ADMIN_PASSWORD`, and its existing refresh sessions are revoked. Three active sample products are created with inventory; rerunning the seed preserves later stock changes.
 
 Run tests:
 

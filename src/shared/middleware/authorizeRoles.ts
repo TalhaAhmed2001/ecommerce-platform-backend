@@ -12,6 +12,11 @@ export const authorizeRoles =
       return;
     }
 
+    if (!roles.includes(req.user.role)) {
+      next(new AppError('Forbidden', 403));
+      return;
+    }
+
     const user = await prisma.user.findUnique({
       where: { id: req.user.id }
     });
