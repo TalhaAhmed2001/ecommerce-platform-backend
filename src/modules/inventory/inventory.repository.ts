@@ -53,10 +53,6 @@ export const findInventoryWithReservations = (
   });
 };
 
-export const transaction = <T>(
-  operation: (client: TransactionClient) => Promise<T>
-): Promise<T> => prisma.$transaction(operation);
-
 export const findInventoryForReservation = (
   client: TransactionClient,
   productId: string

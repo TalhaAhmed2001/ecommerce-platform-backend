@@ -7,6 +7,8 @@ import {
   adminInventoryRoutes,
   inventoryRoutes
 } from './modules/inventory/inventory.routes.js';
+import { ordersRoutes } from './modules/orders/orders.routes.js';
+import { paymentsRoutes } from './modules/payments/payments.routes.js';
 import { env } from './shared/config/env.js';
 import { errorHandler } from './shared/errors/errorHandler.js';
 
@@ -26,4 +28,6 @@ app.use('/api/products', catalogRoutes);
 app.use('/api/admin/products', adminCatalogRoutes);
 app.use('/api/inventory', inventoryRoutes);
 app.use('/api/admin/inventory', adminInventoryRoutes);
+app.use('/api/orders', ordersRoutes);
+app.use('/api/payments', paymentsRoutes);
 app.use(errorHandler);
