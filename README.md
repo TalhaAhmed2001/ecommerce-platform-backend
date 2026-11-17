@@ -17,26 +17,34 @@ Related frontend repository: https://github.com/TalhaAhmed2001/ecommerce-platfor
 
 ## Current Scope
 
-Implemented foundation:
+Implemented:
 
 - Health check
-- Email/password registration
-- Login
-- Authenticated `/me`
-- Logout
-- JWT access-token cookies
-- Refresh-token rotation with hashed refresh-session storage
+- Email/password registration, login, current-user lookup, and logout
+- JWT access-token cookies and refresh-token rotation with hashed refresh sessions
+- Customer and administrator roles, including active-user validation for checkout and payment actions
+- Public product listing, product lookup, and search
+- Administrator product creation, listing, and status updates
+- Public inventory availability and administrator stock management
+- Inventory reservations with release, commit, and expiry transitions
+- Checkout using untrusted product identifiers and quantities, with authoritative product, price, and stock validation
+- Customer order history and order details with immutable item snapshots
+- Fake payment success and failure transitions
+- Transactional stock reservation, release, and commit behavior across checkout and payment changes
 - Centralized request validation and error handling
+- Integration tests for health, authentication, catalog, inventory, orders, and payments
 
-Not implemented yet:
+Intentionally not implemented yet:
 
-- Catalog
-- Inventory
-- Cart
-- Orders
-- Payments
+- Backend-managed cart
+- Real payment-provider integration
 - Notifications
+- Queues and asynchronous workers
+- Production observability
+- Kubernetes and CI/CD infrastructure
 - Microservices
+
+The application remains a modular monolith. Modules should only be extracted into services after their boundaries and operational requirements are proven.
 
 ## Architecture
 
@@ -46,6 +54,10 @@ The backend follows a feature/module-based structure:
 src/
   modules/
     auth/
+    catalog/
+    inventory/
+    orders/
+    payments/
     users/
   shared/
     config/
@@ -57,6 +69,12 @@ src/
 ```
 
 Routes and controllers stay thin. Business logic belongs in services. Prisma access belongs behind repositories. Shared infrastructure such as env validation, error handling, middleware, hashing, and token helpers lives under `src/shared`.
+
+## Checkout and Payment Flow
+
+The frontend cart is intentionally local and untrusted. Checkout accepts only product identifiers and quantities. The backend loads current product data, validates active status and stock, calculates authoritative totals, creates item snapshots, and reserves inventory in one transaction.
+
+A new order starts in `PAYMENT_PENDING` with a fake `PENDING` payment. Simulating success confirms the order and commits its reservations. Simulating failure fails the order and releases its reservations. Pending orders are reconciled to `EXPIRED` when their reservation window has elapsed.
 
 Project-specific agent guidance is documented in `AGENTS.md`.
 
