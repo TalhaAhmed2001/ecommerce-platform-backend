@@ -4,6 +4,8 @@ Production-style e-commerce backend built as a modular monolith first, with modu
 
 Related frontend repository: https://github.com/TalhaAhmed2001/ecommerce-platform-frontend
 
+Infrastructure and full-stack Docker Compose setup: [ecommerce-platform-infra](https://github.com/TalhaAhmed2001/ecommerce-platform-infra)
+
 ## Stack
 
 - Node.js
@@ -101,14 +103,16 @@ COOKIE_SAME_SITE
 FRONTEND_ORIGIN
 ```
 
-Admin seed variables:
+Seed variables:
 
 ```text
 ADMIN_EMAIL
 ADMIN_PASSWORD
+CUSTOMER_EMAIL
+CUSTOMER_PASSWORD
 ```
 
-`ADMIN_PASSWORD` must be at least 8 characters. These values are only used when running the admin seed and are not required to start the application.
+Both passwords must be at least 8 characters. The customer variables are optional, but must be provided together and use an email different from the administrator. These values are only used when running the seed and are not required to start the application. Use local demo credentials and keep them out of Git.
 
 For local frontend development, use:
 
@@ -164,13 +168,23 @@ Run migrations:
 npm run prisma:migrate
 ```
 
-Create or update the configured admin user and sample catalog:
+Create or update the configured admin user, optional customer, and sample catalog:
 
 ```bash
 npm run prisma:seed
 ```
 
 The seed is idempotent. If `ADMIN_EMAIL` already belongs to a customer, that account is promoted to an active admin, its password is updated from `ADMIN_PASSWORD`, and its existing refresh sessions are revoked. Three active sample products are created with inventory; rerunning the seed preserves later stock changes.
+
+If customer credentials are configured, the seed creates an active `CUSTOMER` account. An existing customer account is preserved, including its password and status. An email belonging to an administrator is rejected.
+
+For the Docker Compose stack, run from the workspace root after starting the stack:
+
+```bash
+docker compose run --rm --build migrate npm run prisma:seed
+```
+
+The seed uses the container database and persists its records in the PostgreSQL volume. Run it explicitly when initializing a fresh database.
 
 Run tests:
 
