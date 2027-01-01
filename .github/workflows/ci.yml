@@ -102,3 +102,33 @@ jobs:
             ${{ env.IMAGE_NAME }}:latest
           cache-from: type=gha,scope=backend
           cache-to: type=gha,mode=max,scope=backend
+
+  migrate-prod:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      packages: read
+    concurrency:
+      group: backend-production-migrations
+      cancel-in-progress: false
+
+    steps:
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Apply production database migrations
+        env:
+          DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "PRODUCTION_DATABASE_URL secret is required."
+            exit 1
+          fi
+          docker run --rm -e DATABASE_URL \
+            "ghcr.io/${GITHUB_REPOSITORY,,}-migrate:${GITHUB_SHA::7}" \
+            npx prisma migrate deploy
